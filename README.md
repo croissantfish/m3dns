@@ -42,9 +42,9 @@ The format of [rr2mac](config/rr_mac_example.csv) file is following.
 waitress-serve ddns:app
 ```
 
-### 5. Trigger the updating process by accessing `/healthcheck`
+### 5. Trigger the updating process by accessing `/force-update`
 ```bash
-curl http://localhost:8080/healthcheck
+curl http://localhost:8080/force-update
 ```
 
 ## Using in Docker

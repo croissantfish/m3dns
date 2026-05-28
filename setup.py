@@ -1,4 +1,4 @@
-from distutils.core import setup
+from setuptools import setup
 
 setup(
     name='m3dns',
@@ -14,6 +14,7 @@ setup(
         'flask',
         'waitress',
         'Flask-APScheduler',
+        'netaddr',
         # Aliyun API requirements
         'aliyun-python-sdk-core-v3',
         'aliyun-python-sdk-domain',

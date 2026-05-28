@@ -1,3 +1,5 @@
+"""CLI entry point for m3dns (one-shot mode)."""
+
 import logging
 
 from m3dns.service_providers import get_impl_by_name

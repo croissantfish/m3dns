@@ -1,9 +1,12 @@
+"""CLI argument parser for m3dns."""
+
 import argparse
 
 from ..service_providers import AVAILABLE_PROVIDERS
 
 
 def get_argument_parser() -> argparse.ArgumentParser:
+    """Build and return the CLI argument parser."""
     parser = argparse.ArgumentParser(
         description='A script to add name resolution to service_providers via service_providers-sdk.',
     )
@@ -46,6 +49,11 @@ def get_argument_parser() -> argparse.ArgumentParser:
 
 
 def check_arguments(args):
+    """Validate parsed CLI arguments.
+
+    Raises:
+        AssertionError: If no IP version is selected or provider is unknown.
+    """
     assert args.ipv4 or args.ipv6, '--ipv4 and --ipv6 should be set at least one.'
     assert args.provider in AVAILABLE_PROVIDERS.keys(), \
         f'Error: --provider should be one of {AVAILABLE_PROVIDERS.keys()}'

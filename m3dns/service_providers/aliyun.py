@@ -1,3 +1,5 @@
+"""Aliyun DNS API implementation."""
+
 import json
 import logging
 from typing import Tuple, Union, TextIO
@@ -13,6 +15,11 @@ from ..utils.utils import get_record_type
 
 
 def load_access_token(path: Union[str, TextIO]) -> Tuple[str, str]:
+    """Load Aliyun access credentials from a CSV token file.
+
+    Only the second row is read; columns 3 and 4 are used as
+    AccessKeyId and AccessKeySecret respectively.
+    """
     if isinstance(path, str):
         with open(path, 'r') as f:
             second_line = f.readlines()[1].strip()
@@ -23,6 +30,8 @@ def load_access_token(path: Union[str, TextIO]) -> Tuple[str, str]:
 
 
 class Aliyun(BaseDdnsService):
+    """Aliyun DNS provider for syncing A/AAAA records."""
+
     def __init__(
             self,
             domain: str,
@@ -71,6 +80,7 @@ class Aliyun(BaseDdnsService):
         self._client.do_action_with_exception(request)
 
     def update_name_records(self, rr: str, ip: str, ver4: bool = True):
+        """Sync Aliyun DNS records for the given rr and IP."""
         logging.info(
             'Updating the domain resolution record, DOMAIN:%s.%s, new ip:(%s), type: %s',
             rr, self._domain, ip, get_record_type(ver4),

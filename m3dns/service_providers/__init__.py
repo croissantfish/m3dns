@@ -1,3 +1,5 @@
+"""DNS provider registry and factory."""
+
 from typing import Type
 
 from .base import BaseDdnsService
@@ -9,6 +11,7 @@ AVAILABLE_PROVIDERS = {
 
 
 def get_impl_by_name(name: str) -> Type[BaseDdnsService]:
+    """Return the provider implementation class by name."""
     return AVAILABLE_PROVIDERS[name]
 
 

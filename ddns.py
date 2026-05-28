@@ -1,3 +1,5 @@
+"""Flask HTTP server entry point for m3dns."""
+
 import datetime
 import logging
 import os
@@ -36,13 +38,14 @@ app.config['token_file'] = ENV_TOKEN_FILE
 app.config['rr_list_file'] = ENV_RM_FILE
 app.config['domain'] = ENV_DOMAIN
 app.config['provider'] = ENV_PROVIDER
-scheduler = APScheduler()  # 定时任务调度器
+scheduler = APScheduler()  # Scheduled task scheduler
 scheduler.init_app(app)
-scheduler.start()  # 定时任务开始
+scheduler.start()  # Start scheduled tasks
 
 
 @app.route('/')
 def index() -> str:
+    """Health check endpoint."""
     return 'm3dns service is running.'
 
 
@@ -52,6 +55,7 @@ def index() -> str:
 )
 @app.route('/force-update')
 def update_records():
+    """Trigger an immediate DNS update for all configured records."""
     ipv4 = app.config['ipv4']
     ipv6 = app.config['ipv6']
     token_file = app.config['token_file']
@@ -64,7 +68,7 @@ def update_records():
         logging.info('Getting IPv4 address via API.')
         public_ipv4_addr = get_public_ip_addr_ver4().strip() if ipv4 else None
         if ipv4 and public_ipv4_addr == '':
-            logging.info('Cannot get IPv6 address from API.')
+            logging.info('Cannot get IPv4 address from API.')
             return 'Cannot get IPv4 address from API.', 200
         if ipv4:
             logging.info(f'Public IPv4 address is {public_ipv4_addr}')
