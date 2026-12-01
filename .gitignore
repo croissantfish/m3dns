@@ -4,3 +4,4 @@ tokens/
 config/
 .idea/
 venv/
+local_tests/

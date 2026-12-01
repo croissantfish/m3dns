@@ -20,7 +20,7 @@
 | `Flask-APScheduler` | Periodic background tasks inside the HTTP server |
 | `requests` | HTTP client (declared in `setup.py`, though `curl` subprocesses are used for IP discovery) |
 | `netaddr` | Normalising IPv6 addresses to verbose colon-hex format |
-| `aliyun-python-sdk-core-v3`, `aliyun-python-sdk-domain`, `aliyun-python-sdk-alidns` | Aliyun DNS API SDK |
+| `alibabacloud-alidns20150109` | Aliyun DNS API SDK V2.0 |
 
 **Important**: `setup.py` uses `distutils.core.setup` (deprecated in Python 3.10+, removed in Python 3.12). The `requires=` list in `setup.py` is **missing `netaddr`**, which is present in `requirements.txt`. The Dockerfile works around this by directly `pip install`ing all dependencies instead of using `setup.py`.
 
@@ -31,7 +31,7 @@
 ├── ddns.py                         # Flask HTTP server entry point
 ├── setup.py                        # distutils packaging (version 1.0.2)
 ├── requirements.txt                # Runtime dependencies
-├── Dockerfile                      # Alpine-based container (Python 3.12)
+├── Dockerfile                      # Alpine-based container (Python 3.15)
 ├── docker-compose.yml              # Docker Compose / Swarm example
 ├── README.md                       # Human-facing documentation
 ├── AGENTS.md                       # This file

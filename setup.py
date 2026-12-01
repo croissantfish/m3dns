@@ -16,8 +16,6 @@ setup(
         'Flask-APScheduler',
         'netaddr',
         # Aliyun API requirements
-        'aliyun-python-sdk-core-v3',
-        'aliyun-python-sdk-domain',
-        'aliyun-python-sdk-alidns',
+        'alibabacloud-alidns20150109==4.6.1',
     ]
 )

@@ -1,14 +1,11 @@
 """Aliyun DNS API implementation."""
 
-import json
 import logging
 from typing import Tuple, Union, TextIO
 
-from aliyunsdkalidns.request.v20150109.AddDomainRecordRequest import AddDomainRecordRequest
-from aliyunsdkalidns.request.v20150109.DeleteSubDomainRecordsRequest import DeleteSubDomainRecordsRequest
-from aliyunsdkalidns.request.v20150109.DescribeSubDomainRecordsRequest import DescribeSubDomainRecordsRequest
-from aliyunsdkalidns.request.v20150109.UpdateDomainRecordRequest import UpdateDomainRecordRequest
-from aliyunsdkcore.client import AcsClient
+from alibabacloud_alidns20150109 import models as alidns_models
+from alibabacloud_alidns20150109.client import Client as AlidnsClient
+from alibabacloud_tea_openapi import utils_models
 
 from .base import BaseDdnsService
 from ..utils.utils import get_record_type
@@ -39,45 +36,48 @@ class Aliyun(BaseDdnsService):
     ):
         super().__init__(domain, token_file)
         self.access_key_id, self.access_secret = load_access_token(self._token_file)
-
-    @property
-    def _client(self):
-        return AcsClient(self.access_key_id, self.access_secret, 'cn-hangzhou')
+        config = utils_models.Config(
+            access_key_id=self.access_key_id,
+            access_key_secret=self.access_secret,
+            region_id='cn-hangzhou',
+            endpoint='alidns.aliyuncs.com',
+        )
+        self._client = AlidnsClient(config)
 
     def get_existed_records(self, subname: str, ver4: bool = True):
-        request = DescribeSubDomainRecordsRequest()
-        request.set_accept_format('json')
-        request.set_DomainName(self._domain)
-        request.set_SubDomain(subname + '.' + self._domain)
-        request.set_Type(get_record_type(ver4))
-        response = self._client.do_action_with_exception(request)
-        return json.loads(response)
+        request = alidns_models.DescribeSubDomainRecordsRequest(
+            domain_name=self._domain,
+            sub_domain=subname + '.' + self._domain,
+            type=get_record_type(ver4),
+        )
+        response = self._client.describe_sub_domain_records(request)
+        return response.body.to_map()
 
     def _update(self, record_id, rr, ip, ver4: bool = True):
-        request = UpdateDomainRecordRequest()
-        request.set_accept_format('json')
-        request.set_RecordId(record_id)
-        request.set_RR(rr)
-        request.set_Type(get_record_type(ver4))
-        request.set_Value(ip)
-        self._client.do_action_with_exception(request)
+        request = alidns_models.UpdateDomainRecordRequest(
+            record_id=record_id,
+            rr=rr,
+            type=get_record_type(ver4),
+            value=ip,
+        )
+        self._client.update_domain_record(request)
 
     def _add(self, rr, ip, ver4: bool = True):
-        request = AddDomainRecordRequest()
-        request.set_accept_format('json')
-        request.set_DomainName(self._domain)
-        request.set_RR(rr)
-        request.set_Type(get_record_type(ver4))
-        request.set_Value(ip)
-        self._client.do_action_with_exception(request)
+        request = alidns_models.AddDomainRecordRequest(
+            domain_name=self._domain,
+            rr=rr,
+            type=get_record_type(ver4),
+            value=ip,
+        )
+        self._client.add_domain_record(request)
 
     def _delete(self, rr, ver4: bool = True):
-        request = DeleteSubDomainRecordsRequest()
-        request.set_accept_format('json')
-        request.set_DomainName(self._domain)
-        request.set_RR(rr)
-        request.set_Type(get_record_type(ver4))
-        self._client.do_action_with_exception(request)
+        request = alidns_models.DeleteSubDomainRecordsRequest(
+            domain_name=self._domain,
+            rr=rr,
+            type=get_record_type(ver4),
+        )
+        self._client.delete_sub_domain_records(request)
 
     def update_name_records(self, rr: str, ip: str, ver4: bool = True):
         """Sync Aliyun DNS records for the given rr and IP."""
