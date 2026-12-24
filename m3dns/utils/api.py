@@ -1,8 +1,9 @@
 """Public IP discovery using multiple external APIs via parallel curl processes."""
 
+import logging
 import multiprocessing as mp
+import queue
 import subprocess
-import time
 from typing import Optional
 import netaddr
 
@@ -18,20 +19,42 @@ def _fetch_ip(url: str, is_v6: bool = False, result_queue: Optional[mp.Queue] = 
     Returns:
         The fetched IP string, or empty string on failure.
     """
-    myip = ''
+    ip_version = 6 if is_v6 else 4
+    ip_flag = '-6' if is_v6 else '-4'
     try:
-        ip_flag = '-6' if is_v6 else '-4'
         subproc = subprocess.run(
-            ['curl', ip_flag, url],
+            ['curl', '--fail', '--silent', '--show-error', ip_flag, url],
             timeout=5,
             stdout=subprocess.PIPE,
-            stderr=subprocess.DEVNULL,
+            stderr=subprocess.PIPE,
+            check=False,
         )
-        myip = str(subproc.stdout, encoding='utf-8')
-        if is_v6:
-            myip = netaddr.IPAddress(myip).format(dialect=netaddr.ipv6_verbose)
-    except Exception:
-        pass
+    except (OSError, subprocess.SubprocessError) as exc:
+        logging.warning('Failed to fetch IPv%d address from %s: %s', ip_version, url, exc)
+        return ''
+
+    if subproc.returncode != 0:
+        error = subproc.stderr.decode(encoding='utf-8', errors='replace').strip()
+        logging.warning(
+            'Failed to fetch IPv%d address from %s: curl exited with code %d: %s',
+            ip_version, url, subproc.returncode, error or 'no error output',
+        )
+        return ''
+
+    myip = subproc.stdout.decode(encoding='utf-8', errors='replace').strip()
+    try:
+        ip_address = netaddr.IPAddress(myip)
+    except netaddr.AddrFormatError:
+        logging.warning('Invalid IPv%d response from %s: %r', ip_version, url, myip[:200])
+        return ''
+    if ip_address.version != ip_version:
+        logging.warning('Expected an IPv%d address from %s, got %r', ip_version, url, myip[:200])
+        return ''
+
+    if is_v6:
+        myip = ip_address.format(dialect=netaddr.ipv6_verbose)
+    else:
+        myip = str(ip_address)
     if result_queue is not None:
         result_queue.put(myip)
     return myip
@@ -93,14 +116,24 @@ def get_public_ip_addr(vers: int = 4) -> str:
         p = mp.Process(target=api, args=(shared_queue,))
         p.start()
         processes.append(p)
-    while shared_queue.empty():
-        time.sleep(0.1)
-        if not any(p.is_alive() for p in processes):
+    while True:
+        try:
+            ip2ret = shared_queue.get(timeout=0.1)
             break
-    if not shared_queue.empty():
-        ip2ret = shared_queue.get()
+        except queue.Empty:
+            if not any(p.is_alive() for p in processes):
+                try:
+                    ip2ret = shared_queue.get(timeout=0.1)
+                except queue.Empty:
+                    pass
+                break
     for p in processes:
-        p.terminate()
+        if p.is_alive():
+            p.terminate()
+    for p in processes:
+        p.join()
+    shared_queue.close()
+    shared_queue.join_thread()
     return ip2ret
 
 

@@ -2,7 +2,7 @@ from setuptools import setup
 
 setup(
     name='m3dns',
-    version='1.0.3',
+    version='1.0.4',
     description='Multiple Devices Dynamic DNS(`m3dns`) is a python package to updating nameservers for multiple devices'
                 ' in a subnet, especially for a IPv6 subnet with a prefix shorter than 64.',
     author='croissantfish',

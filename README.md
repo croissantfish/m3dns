@@ -71,5 +71,7 @@ systemctl enable m3dns.service m3dns.timer
 systemctl start m3dns
 ```
 #### Using `crontab`
-*to be filled.*
-
+Run `crontab -e` and add the following entry to update AAAA records every five minutes. Replace the paths and domain with your own settings; use the Python interpreter from your virtual environment if applicable.
+```bash
+*/5 * * * * cd /path/to/m3dns && /usr/bin/python3 -m m3dns -6 -d example.com -t /absolute/path/to/token.csv -rl /absolute/path/to/rr_mac.csv
+```

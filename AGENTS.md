@@ -7,7 +7,7 @@
 **m3dns** (Multiple Devices Dynamic DNS) is a Python utility that updates DNS name-server records for multiple devices in a subnet. It is especially designed for IPv6 subnets whose prefix is shorter than /64: when the ISP-assigned prefix changes, the tool derives a predictable EUI64 host-address from each device's MAC address and updates the corresponding AAAA records.
 
 - **Language**: Python 3
-- **Version**: 1.0.2
+- **Version**: 1.0.4
 - **Repository**: https://github.com/croissantfish/m3dns
 - **Author**: croissantfish
 
@@ -29,7 +29,7 @@
 ```
 .
 ├── ddns.py                         # Flask HTTP server entry point
-├── setup.py                        # distutils packaging (version 1.0.2)
+├── setup.py                        # distutils packaging (version 1.0.4)
 ├── requirements.txt                # Runtime dependencies
 ├── Dockerfile                      # Alpine-based container (Python 3.15)
 ├── docker-compose.yml              # Docker Compose / Swarm example
@@ -81,7 +81,7 @@ Entry: `python -m m3dns`
 
 ### DNS Update Flow
 
-1. **Discover public prefix** — `m3dns.utils.api` spawns multiple `curl` subprocesses against several public IP APIs (`ip.sb`, `ipify`, `icanhazip`, `ifconfig.co`) in parallel via `multiprocessing`. The first non-empty response wins; IPv6 results are normalised with `netaddr.IPAddress(..., dialect=netaddr.ipv6_verbose)`.
+1. **Discover public prefix** — `m3dns.utils.api` spawns multiple `curl` subprocesses against several public IP APIs (`ip.sb`, `ipify`, `icanhazip`, `ifconfig.co`) in parallel via `multiprocessing`. The first valid response wins; both IPv4 and IPv6 results are validated, failures are logged, and IPv6 results are normalised with `netaddr.IPAddress(..., dialect=netaddr.ipv6_verbose)`.
 2. **Derive per-device addresses** — For IPv6, the first four hextets of the public address become the `/64` prefix. Each MAC address from the CSV is converted to an EUI64 host part via `m3dns.utils.eui64.mac2eui64`.
 3. **Sync with DNS provider** — `m3dns.service_providers.aliyun.Aliyun` queries existing records. It then adds, updates, or deletes-and-recreates records so that exactly one A/AAAA record per `(rr, type)` pair remains, matching the newly discovered IP.
 
